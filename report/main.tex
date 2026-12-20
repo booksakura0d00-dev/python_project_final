@@ -1,0 +1,247 @@
+% ============================================================
+%  深圳大学实验报告模板（SZU Experiment Report Template）
+% This template can be modified according to the specific requirements of your experiment or project.
+% Produced by: Chao Fan and Kewei Ou, AI School of SZU
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ----------------------------
+% 中文与字体支持
+% ----------------------------
+\usepackage{fontspec}    % 字体支持
+\usepackage{xeCJK}       % 中文字体支持
+\setCJKmainfont[AutoFakeBold=2]{Noto Serif CJK SC} % 设置中文字体（Overleaf自带Noto字体）
+
+% ----------------------------
+% 页面设置与常用宏包
+% ----------------------------
+\usepackage{geometry}    % 页面边距控制
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}   % 支持长表格
+\usepackage{graphicx}    % 插入图片
+\usepackage{fancyhdr}    % 页眉页脚控制
+\usepackage{tikz}        % 绘制框线等图形
+\usetikzlibrary{calc}    % 坐标计算
+\usepackage{verbatim}    % 显示代码块
+\usepackage{float}       % 控制图片浮动位置（[H]参数）
+
+% ----------------------------
+% 页眉页脚设置
+% ----------------------------
+% \pagestyle{fancy}
+\fancyhf{} % 清空默认页眉页脚
+% \fancyhead[L]{深圳大学实验报告} % 左侧页眉文字
+\fancyhead[C]{} % 中间空
+\fancyhead[R]{} % 右侧空
+
+% ============================================================
+%                      文档开始
+% ============================================================
+
+
+% Overleaf 请选择 XeLaTeX。填写下方五项即可，不需要上传插图。
+\newcommand{\majorname}{}
+\newcommand{\studentname}{}
+\newcommand{\studentid}{}
+\newcommand{\experimentdate}{}
+\newcommand{\submissiondate}{}
+
+\definecolor{ink}{HTML}{17354D}
+\definecolor{accent}{HTML}{006B69}
+\definecolor{mine}{HTML}{B11724}
+\newcommand{\personal}[1]{\textcolor{mine}{\textbf{#1}}}
+\newcommand{\reportfield}[2]{%
+  \makebox[3.2cm][l]{\textbf{#1}}\underline{\makebox[8cm][c]{#2}}\\[0.55cm]}
+\newcommand{\repo}{%
+  \special{pdf:bann << /Subtype /Link /Border [0 0 0] /A << /S /URI /URI (https://github.com/booksakura0d00-dev/python_project_final) >> >>}%
+  \textcolor{accent}{\texttt{https://github.com/booksakura0d00-dev/python\_project\_final}}%
+  \special{pdf:eann}}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Huge\textbf{深 圳 大 学 实 验 报 告}\par}
+\vspace{1.6cm}
+{\Large
+\reportfield{课程名称}{Python程序设计}
+\reportfield{项目名称}{NumPy 图文编码与双向检索}
+\reportfield{学\quad\quad 院}{人工智能学院}
+\reportfield{专\quad\quad 业}{\majorname}
+\reportfield{指导教师}{舒婷}
+\makebox[3.2cm][l]{\textbf{报\quad 告\quad 人}}%
+\underline{\makebox[3cm][c]{\studentname}}%
+\makebox[2cm][c]{\textbf{学号}}%
+\underline{\makebox[3cm][c]{\studentid}}\\[0.55cm]
+\reportfield{实验时间}{\experimentdate}
+\reportfield{提交时间}{\submissiondate}
+}
+\vfill
+{\Large\textbf{教务处制}}
+\end{titlepage}
+
+\begingroup
+\pagestyle{fancy}
+\setlength{\headheight}{16pt}
+\fancyhead[L]{\small\color{ink}深圳大学\quad Python程序设计}
+\fancyhead[R]{\small\color{ink}P4\quad 图文编码与双向检索}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\renewcommand{\baselinestretch}{1.13}\normalsize
+\raggedbottom
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}%
+  {-10pt}{4pt}{\large\bfseries\color{ink}}}
+\makeatother
+
+\section{实验目的\quad Objectives}
+用 NumPy 完成 OpenCLIP 的文本编码和图文匹配，验证两个问题。不同长度的文本怎样各自得到一个向量？同一张相似度表怎样同时用于文搜图和图搜文？
+
+\noindent\personal{我复用了自己在 P1 中完成的图像编码器，独立完成了 P4 的 11 处填空。}文本编码占 4 处，相似度计算占 1 处，对称对比损失占 6 处。实验沿用课程提供的预处理、完整权重和检查脚本，无需重新训练。
+
+\section{实验流程\quad Overview}
+图像分支把每张 $224\times224$ 的图片分成 49 个图块。加入 CLS 后，序列形状为 $[B,50,768]$。图像分支取 CLS，文本分支取结束标记 EOT，两者分别投影到 512 维并归一化。下图以两张图片和三条文本为例，展示两种检索方向。
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=stealth]
+  \node[ink] at (0,1.55) {文本 01};
+  \node[ink] at (2.1,1.55) {文本 02};
+  \node[ink] at (4.2,1.55) {文本 03};
+  \node[ink] at (-2,0.75) {图片 01};
+  \node[ink] at (-2,-0.15) {图片 02};
+  \foreach \x/\y/\score/\shade in {0/.75/0.7769/85,2.1/.75/0.5519/12,4.2/.75/0.5833/22,0/-.15/0.5458/10,2.1/-.15/0.7938/95,4.2/-.15/0.5258/6}{
+    \node[rounded corners=2pt,fill=accent!\shade,minimum width=2cm,
+      minimum height=.80cm] at (\x,\y) {};
+    \ifnum\shade>50
+      \node[white] at (\x,\y) {\textbf{\score}};
+    \else
+      \node[ink] at (\x,\y) {\score};
+    \fi}
+  \draw[->,thick,ink] (-1,-.70) -- (5.25,-.70)
+     node[right]{图搜文，沿行比较};
+  \draw[->,thick,accent] (5.4,1.25) -- (5.4,-.48);
+  \node[anchor=west,accent] at (5.5,.47) {文搜图，沿列比较};
+\end{tikzpicture}
+
+{\small 图 1\quad 实测相似度矩阵的前两行、前三列。颜色越深，余弦相似度越高。}
+\end{center}
+
+\section{核心实现\quad Implementations}
+\noindent\personal{TODO-07\quad 文本编码。}在 \texttt{text\_encoder.py} 中，给定的嵌入层将 $[B,77]$ 的词元编号映射为 $[B,77,512]$ 的向量序列。我依次调用 12 层 Transformer，传入 \texttt{causal=True}，使每个位置只能关注自身和前文。归一化后，用 \texttt{(tokens == 49407).argmax(axis=1)} 找到每行首个 EOT 的下标，再逐行取出对应向量，用 \texttt{np.stack} 叠成 $[B,512]$，右乘投影矩阵，最后由给定代码完成单位化。
+
+\noindent\personal{TODO-08\quad 图文相似度。}在 \texttt{clip.py} 中，我用矩阵乘法 $S=IT^{\mathsf T}$ 一次算出全部点积。$I$ 有 $N$ 行，$T$ 有 $M$ 行，每行均为 512 维单位向量，因而 $S$ 的形状为 $[N,M]$，其中 $S_{ij}$ 就是图片 $i$ 和文本 $j$ 的余弦相似度。
+
+\noindent\personal{TODO-09\quad 对称对比损失。}将 $B$ 对图文按相同顺序排列，计算相似度并乘以系数 $\exp(\texttt{logit\_scale})=100$，得到 $Z$。分别对 $Z$ 和 $Z^{\mathsf T}$ 的每行减去行最大值，记所得矩阵为 $U$。正确配对位于对角线，因此第 $i$ 行的交叉熵为
+\[
+  \ell_i=\log\Bigl(\sum_{j=1}^{B}\exp(U_{ij})\Bigr)-U_{ii}.
+\]
+逐行减去最大值可以避免指数溢出，同时保持各候选项的相对概率不变。最后，我先对每个方向的 $B$ 行取平均，再将两个方向的损失取平均，返回 Python 浮点数。
+\newpage
+
+\section{运行与结果\quad Results}
+\noindent\textbf{运行环境。}Windows，Python 3.14.2，NumPy 2.2.6，Pillow 12.0.0。\par
+\noindent 将 \texttt{openclip.npz} 和 \texttt{demo\_data/} 放在 \texttt{test.py} 同级目录后运行以下命令。
+\begin{verbatim}
+python -B test.py --check
+python -B test.py --text "a panda"
+\end{verbatim}
+
+\noindent\textbf{课程检查。}脚本重新编码 10 组图文，并将结果与教师的 FP32 参考值逐项比较。图像和文本两组特征的最大绝对误差均小于 $3\times10^{-7}$。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.26}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\hline
+\textbf{检查项} & \textbf{比较内容} & \textbf{实测结果}\\
+\hline
+词元编号 & $10\times77$ 个编号 & 全部一致\\
+图像特征 & $10\times512$，最大绝对误差 & $2.76\times10^{-7}$\\
+文本特征 & $10\times512$，最大绝对误差 & $2.68\times10^{-7}$\\
+对称对比损失 & 10 对图文，损失有限且非负 & $1.2922\times10^{-5}$\\
+文搜图 & T2I-01 至 T2I-05 首位匹配 & 5/5 通过\\
+图搜文 & I2T-01 至 I2T-05 首位匹配 & 5/5 通过\\
+\hline
+\end{tabular*}
+\end{center}
+
+\noindent\textbf{同一张熊猫照片为何有两个分数？}输入短语 \texttt{a panda} 时，08 号熊猫照片以 0.7133 排在第一，第二名是 05 号飞鸟照片，得分 0.5523。在反向案例 I2T-03 中，08 号照片与介绍成都大熊猫繁育研究基地的 08 号文本最匹配，得分 0.8119。图库中的文本包括完整描述和标题，编码后与短语的向量不同，因此两次得分不同。
+
+\section{调试与分析\quad Discussion}
+\noindent\textbf{保留每句话的边界。}前两条文本的 EOT 下标分别为 51 和 45（从 0 开始），统一取第 77 个位置会取到填充符。用两个 512 维向量测试时，\texttt{np.concatenate} 得到长度为 1024 的一维数组，\texttt{np.stack} 则得到 $[2,512]$，能让每句话在下一步矩阵乘法中各占一行。
+
+\noindent\textbf{检查矩阵方向。}仅用 10 张图和 10 条文本测试时，误转置的矩阵仍是方阵。我先检查图 1 的 $2\times3$ 子矩阵，再与逐对点积核对，全部 100 项的最大绝对差为 $4.77\times10^{-7}$。
+
+\noindent\textbf{检查对角线配对。}我在内存中仅交换前两条文本特征，图片顺序保持不变。损失从 $1.2922\times10^{-5}$ 上升至 $4.7295$。交换后，前两张图片的正确描述移到了对角线之外，损失函数却仍按对角线计算。这说明计算损失前必须核对图文顺序。
+
+10/10 只反映这组精选案例的结果。估计全量检索准确率还需独立测试集。
+
+\vfill
+\noindent{\small\textbf{GitHub}\quad\repo}
+\clearpage
+\endgroup
+\thispagestyle{empty}
+% 批阅与成绩评定页
+% ============================================================
+
+% 绘制正文外框（包含批阅区域）
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick] 
+    ($(current page.north west)+(2cm,-3cm)$) 
+    rectangle 
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+% 批阅区
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\hspace*{2cm}\par\vspace{0.5cm}
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+% 备注部分
+\noindent \textbf{备注：}
+
+% 框外的注释
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+% ============================================================
+%                      文档结束
+% ============================================================
+
+\end{document}
