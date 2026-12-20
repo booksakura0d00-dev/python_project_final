@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>拾景 · 图文检索</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:,">
+  <script src="/static/main.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="/"><span class="mark"></span>拾景</a>
+      <span class="divide"></span><span class="sub">图文检索</span>
+      <span class="engine"><i></i>OpenCLIP ViT-B/32</span>
+    </div>
+  </header>
+  <main>
+    <section class="query">
+      <div class="switch" aria-label="查询方式">
+        <button id="byText" aria-pressed="true"><b>Aa</b>文字搜图</button>
+        <button id="byImage" aria-pressed="false"><span class="photoIcon"></span>图片搜文</button>
+      </div>
+      <form id="form">
+        <div class="searchbox">
+          <div id="textInput">
+            <span class="lens"></span>
+            <input id="query" name="text" maxlength="500" placeholder="用英文描述你想找的画面…" aria-label="输入英文描述" autocomplete="off">
+          </div>
+          <label id="drop" hidden>
+            <img id="preview" alt="所选图片" hidden>
+            <span id="filename">选择或拖入一张图片</span>
+            <span class="browse">浏览文件</span>
+            <input id="upload" type="file" accept="image/jpeg,image/png,image/webp" aria-label="上传查询图片">
+          </label>
+          <button class="primary" id="submit" disabled>搜索</button>
+        </div>
+        <div id="examples"><span>试试</span>
+          <button type="button">a panda</button>
+          <button type="button">a cup of coffee</button>
+          <button type="button">a vintage car</button>
+          <button type="button">an astronaut</button>
+        </div>
+        <p id="tip" hidden>支持 JPG、PNG、WebP，最大 10 MB。也可以在图库中点选照片。</p>
+        <p id="error" role="alert" hidden></p>
+      </form>
+    </section>
+    <div class="toolbar">
+      <h1 id="heading">浏览图库</h1><span id="count"></span>
+      <button id="back" hidden>返回图库</button>
+      <div class="tools">
+        <select id="group" aria-label="图库范围"></select>
+        <select id="limit" aria-label="结果数量" hidden>
+          <option value="3">前 3 项</option><option value="5">前 5 项</option><option value="0">全部结果</option>
+        </select>
+      </div>
+    </div>
+    <p role="status" id="status">正在读取本地图库…</p>
+    <section id="summary" hidden>
+      <article id="winner"></article>
+      <div class="graph">
+        <div class="graph-title"><strong>匹配分数</strong><span>余弦相似度</span></div>
+        <img id="plot" alt="按图库编号排列的余弦相似度柱状图">
+        <div class="legend"><span>最高分</span><span>其他候选</span><span>横轴为图库编号</span></div>
+      </div>
+    </section>
+    <h2 id="more" hidden>其他匹配</h2>
+    <section id="gallery" aria-label="图片列表"></section>
+    <template id="card">
+      <button class="card">
+        <div class="frame"><img alt=""><span class="id"></span><span class="score" hidden></span></div>
+        <div class="info"><strong></strong><p></p></div>
+      </button>
+    </template>
+    <dialog id="details">
+      <button id="close" aria-label="关闭">×</button>
+      <img id="large" alt="">
+      <div class="detail">
+        <small id="meta"></small>
+        <h2 id="title"></h2><p id="caption"></p>
+        <button class="primary" id="use">用这张图搜文字</button>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

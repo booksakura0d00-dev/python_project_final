@@ -1,0 +1,16 @@
+# 本机环境、课程原始附件和自动生成的特征
+.venv/
+__pycache__/
+*.py[cod]
+openclip.npz
+data.csv
+demo_data/
+gallery/features.npz
+results/
+try_it.py
+CHECKS.json
+SOURCE-MANIFEST.json
+课程说明.md
+.vscode/
+.idea/
+*.log

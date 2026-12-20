@@ -1,0 +1,26 @@
+[
+  {
+    "image": "chelsea.png",
+    "headline": "Chelsea the cat",
+    "caption": "A close-up portrait of a tabby cat with green eyes and long white whiskers.",
+    "credit": "Stefan van der Walt · CC0"
+  },
+  {
+    "image": "coffee.png",
+    "headline": "Coffee at Pikolo Espresso Bar",
+    "caption": "A red espresso cup, saucer and silver spoon sit on a wooden table.",
+    "credit": "Rachel Michetti · CC0"
+  },
+  {
+    "image": "astronaut.png",
+    "headline": "Astronaut Eileen Collins",
+    "caption": "An astronaut in an orange space suit poses beside the American flag.",
+    "credit": "NASA · Public domain"
+  },
+  {
+    "image": "camera.png",
+    "headline": "Behind the camera",
+    "caption": "A black and white photograph of a person using a camera on a tripod outdoors.",
+    "credit": "Lav Varshney · CC0"
+  }
+]
